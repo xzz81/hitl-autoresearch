@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HITL Autoresearch Continuity Attestation Request",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "type",
+    "nonce",
+    "phase",
+    "project_id",
+    "sprint_id",
+    "goal_id",
+    "sequence",
+    "charter_hash",
+    "eval_contract_hash",
+    "pre_ledger_head_hash",
+    "previous_receipt_sha256",
+    "kind",
+    "note",
+    "evidence_manifest",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "type": {"const": "continuity-attestation-request"},
+    "nonce": {"type": "string", "minLength": 16},
+    "phase": {"enum": ["start", "heartbeat"]},
+    "project_id": {"type": "string", "minLength": 1},
+    "sprint_id": {"type": "string", "pattern": "^S[0-9]{3,}$"},
+    "goal_id": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "string", "minLength": 1}
+      ]
+    },
+    "sequence": {"type": "integer", "minimum": 0},
+    "charter_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "eval_contract_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "pre_ledger_head_hash": {
+      "oneOf": [
+        {"const": "GENESIS"},
+        {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      ]
+    },
+    "previous_receipt_sha256": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      ]
+    },
+    "kind": {"type": "string", "minLength": 1},
+    "note": {"type": "string", "minLength": 20},
+    "evidence_manifest": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["path", "size_bytes", "prefix_sha256"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "size_bytes": {"type": "integer", "minimum": 1},
+          "prefix_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "created_at": {"type": "string", "format": "date-time"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"phase": {"const": "start"}}, "required": ["phase"]},
+      "then": {
+        "properties": {
+          "sequence": {"const": 0},
+          "previous_receipt_sha256": {"type": "null"},
+          "kind": {"const": "system"},
+          "evidence_manifest": {"maxItems": 0}
+        }
+      },
+      "else": {
+        "properties": {
+          "sequence": {"type": "integer", "minimum": 1},
+          "previous_receipt_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "kind": {
+            "enum": ["research", "literature", "experiment", "analysis", "monitoring"]
+          },
+          "evidence_manifest": {"minItems": 1}
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

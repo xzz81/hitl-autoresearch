@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HITL Autoresearch Protocol",
+  "type": "object",
+  "required": [
+    "experiment_id",
+    "hypothesis_id",
+    "decision_id",
+    "decision_action",
+    "lane",
+    "hypothesis",
+    "mechanism",
+    "prediction",
+    "falsifier",
+    "single_change",
+    "baseline_run_id",
+    "code_commit",
+    "config_hash",
+    "data_hash",
+    "evaluator_id",
+    "seeds",
+    "command",
+    "abort_rules",
+    "budget"
+  ],
+  "properties": {
+    "experiment_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+    "hypothesis_id": {"type": "string"},
+    "parent_experiment_id": {"type": ["string", "null"]},
+    "decision_id": {"type": ["string", "null"], "pattern": "^D[0-9]{3,}$"},
+    "decision_action": {
+      "enum": [null, "continue", "deepen", "broaden", "ablate", "replicate", "debug", "scale"]
+    },
+    "lane": {"enum": ["exploratory", "confirmatory"]},
+    "hypothesis": {"type": "string"},
+    "mechanism": {"type": "string"},
+    "prediction": {"type": "string"},
+    "falsifier": {"type": "string"},
+    "single_change": {"type": "string"},
+    "baseline_run_id": {"type": "string"},
+    "code_commit": {"type": "string"},
+    "config_hash": {"type": "string"},
+    "data_hash": {"type": "string"},
+    "evaluator_id": {"type": "string"},
+    "seeds": {"type": "array", "minItems": 1, "items": {"type": "integer"}},
+    "command": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+    "abort_rules": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "budget": {
+      "type": "object",
+      "required": ["gpu_hours", "wall_hours"],
+      "properties": {
+        "gpu_hours": {"type": "number", "minimum": 0},
+        "wall_hours": {"type": "number", "minimum": 0}
+      },
+      "additionalProperties": {"type": "number", "minimum": 0}
+    }
+  },
+  "additionalProperties": true
+}

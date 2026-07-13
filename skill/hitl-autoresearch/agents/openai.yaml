@@ -1,0 +1,6 @@
+interface:
+  display_name: "HITL Autoresearch"
+  short_description: "Run one certified uninterrupted 12-hour research streak"
+  default_prompt: "Use $hitl-autoresearch to run the next approved sprint until one uninterrupted, evidenced 12-hour autonomy streak is certified. Emit project-file-backed heartbeats every 10 minutes; any gap beyond the 15-minute cap resets the streak to zero, and disconnected intervals must never combine. Repeat the bound Goal ID on every heartbeat. Resolve interim decisions with verified literature snapshots plus a one-use consult_claude.py receipt bound to the current decision/context/evidence head and the human-approved adapter pin. Reserve pending protocol budgets, then prepare one human review only after the continuity certificate. Treat local certificates as unauthenticated audit evidence; external work-observed receipts authenticate witness timing and scope, not Goal identity or research quality."
+policy:
+  allow_implicit_invocation: true

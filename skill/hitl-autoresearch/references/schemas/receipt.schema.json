@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HITL Autoresearch Evaluator Receipt",
+  "type": "object",
+  "required": [
+    "receipt_id",
+    "experiment_id",
+    "evaluator_id",
+    "evaluator_version",
+    "charter_hash",
+    "eval_contract_hash",
+    "lane",
+    "metrics",
+    "artifact_manifest_hash",
+    "issued_at",
+    "verification"
+  ],
+  "properties": {
+    "receipt_id": {"type": "string"},
+    "experiment_id": {"type": "string"},
+    "evaluator_id": {"type": "string"},
+    "evaluator_version": {"type": ["string", "integer"]},
+    "charter_hash": {"type": "string"},
+    "eval_contract_hash": {"type": "string"},
+    "lane": {"enum": ["exploratory", "confirmatory"]},
+    "metrics": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["values"],
+        "properties": {
+          "values": {"type": "array", "minItems": 1, "items": {"type": "number"}},
+          "seed_values": {"type": "object", "additionalProperties": {"type": "number"}}
+        }
+      }
+    },
+    "cost": {"type": "object"},
+    "artifact_manifest_hash": {"type": "string"},
+    "baseline_run_id": {"type": "string"},
+    "protocol_hash": {"type": "string"},
+    "statistical_rule_hash": {"type": "string"},
+    "issued_at": {"type": "string"},
+    "verification": {"type": "object"}
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HITL Autoresearch Continuity Attestation Receipt",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "type",
+    "attestation_id",
+    "attestor_id",
+    "attestor_version",
+    "scope",
+    "project_id",
+    "sprint_id",
+    "goal_id",
+    "phase",
+    "sequence",
+    "charter_hash",
+    "eval_contract_hash",
+    "request_sha256",
+    "previous_receipt_sha256",
+    "evidence_manifest_sha256",
+    "observed_at",
+    "external_record_id",
+    "signature"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "type": {"const": "continuity-attestation"},
+    "attestation_id": {"type": "string", "minLength": 1},
+    "attestor_id": {"type": "string", "minLength": 1},
+    "attestor_version": {"type": "string", "minLength": 1},
+    "scope": {"const": "work-observed"},
+    "project_id": {"type": "string", "minLength": 1},
+    "sprint_id": {"type": "string", "pattern": "^S[0-9]{3,}$"},
+    "goal_id": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "string", "minLength": 1}
+      ]
+    },
+    "phase": {"enum": ["start", "heartbeat"]},
+    "sequence": {"type": "integer", "minimum": 0},
+    "charter_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "eval_contract_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "previous_receipt_sha256": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      ]
+    },
+    "evidence_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "external_record_id": {"type": "string", "minLength": 1},
+    "signature": {"type": "string", "minLength": 1}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"phase": {"const": "start"}}, "required": ["phase"]},
+      "then": {
+        "properties": {
+          "sequence": {"const": 0},
+          "previous_receipt_sha256": {"type": "null"}
+        }
+      },
+      "else": {
+        "properties": {
+          "sequence": {"type": "integer", "minimum": 1},
+          "previous_receipt_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

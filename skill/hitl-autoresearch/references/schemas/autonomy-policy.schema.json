@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HITL Autoresearch Autonomy Policy",
+  "type": "object",
+  "required": [
+    "human_review_after_continuous_hours",
+    "human_review_requires_unbroken_streak",
+    "activity_heartbeat_max_gap_minutes",
+    "require_verified_literature_for_internal_decisions",
+    "require_ask_claude_attempt",
+    "claude_failure_mode",
+    "claude_failure_max_wall_hours",
+    "ask_claude_adapter_path",
+    "ask_claude_adapter_sha256"
+  ],
+  "properties": {
+    "human_review_after_continuous_hours": {"const": 12.0},
+    "human_review_requires_unbroken_streak": {"const": true},
+    "activity_heartbeat_max_gap_minutes": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 15
+    },
+    "require_verified_literature_for_internal_decisions": {"const": true},
+    "require_ask_claude_attempt": {"const": true},
+    "claude_failure_mode": {"const": "conservative_fallback"},
+    "claude_failure_max_wall_hours": {"type": "number", "exclusiveMinimum": 0},
+    "ask_claude_adapter_path": {"type": "string", "minLength": 1},
+    "ask_claude_adapter_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": false
+}

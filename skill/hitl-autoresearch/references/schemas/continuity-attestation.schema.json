@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HITL Autoresearch Continuity Attestation Configuration",
+  "type": "object",
+  "required": [
+    "mode",
+    "attestor_id",
+    "attestor_version",
+    "required_scope",
+    "attest_command",
+    "verifier_command",
+    "verifier_sha256"
+  ],
+  "properties": {
+    "mode": {"enum": ["local-tamper-evident", "external-authenticated"]},
+    "attestor_id": {"type": ["string", "null"]},
+    "attestor_version": {"type": ["string", "null"]},
+    "required_scope": {"enum": [null, "work-observed"]},
+    "attest_command": {"type": "array", "items": {"type": "string"}},
+    "verifier_command": {"type": "array", "items": {"type": "string"}},
+    "verifier_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "notes": {"type": "string"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"mode": {"const": "external-authenticated"}}, "required": ["mode"]},
+      "then": {
+        "properties": {
+          "attestor_id": {"type": "string", "minLength": 1},
+          "attestor_version": {"type": "string", "minLength": 1},
+          "required_scope": {"const": "work-observed"},
+          "attest_command": {
+            "type": "array",
+            "minItems": 3,
+            "allOf": [
+              {"contains": {"const": "{request}"}},
+              {"contains": {"const": "{receipt}"}}
+            ]
+          },
+          "verifier_command": {
+            "type": "array",
+            "minItems": 3,
+            "allOf": [
+              {"contains": {"const": "{request}"}},
+              {"contains": {"const": "{receipt}"}}
+            ]
+          },
+          "verifier_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

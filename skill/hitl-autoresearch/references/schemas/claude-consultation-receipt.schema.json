@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HITL Autoresearch Ask Claude Consultation Receipt",
+  "type": "object",
+  "required": [
+    "receipt_version",
+    "provider",
+    "status",
+    "decision_id",
+    "context_hash",
+    "evidence_ledger_head_hash",
+    "result_event_hashes",
+    "requested_model",
+    "requested_effort",
+    "adapter_reported_requested_model",
+    "adapter_reported_requested_effort",
+    "primary_models",
+    "models_used",
+    "attempts",
+    "adapter_path",
+    "adapter_sha256",
+    "prompt_sha256",
+    "root",
+    "repo_tools_enabled",
+    "exit_code",
+    "failure_class",
+    "response",
+    "stdout_sha256",
+    "stderr_sha256",
+    "sanitized_diagnostic",
+    "created_at"
+  ],
+  "properties": {
+    "receipt_version": {"const": 1},
+    "provider": {"const": "claude"},
+    "status": {"enum": ["success", "failed"]},
+    "decision_id": {"type": "string", "pattern": "^D[0-9]{3,}$"},
+    "context_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evidence_ledger_head_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "result_event_hashes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    },
+    "requested_model": {"type": "string", "minLength": 1},
+    "requested_effort": {"enum": ["low", "medium", "high", "xhigh", "max"]},
+    "adapter_reported_requested_model": {"type": ["string", "null"]},
+    "adapter_reported_requested_effort": {
+      "enum": [null, "low", "medium", "high", "xhigh", "max"]
+    },
+    "primary_models": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "models_used": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "attempts": {"type": ["integer", "null"], "minimum": 1},
+    "adapter_path": {"type": "string", "minLength": 1},
+    "adapter_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "prompt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "root": {"type": "string", "minLength": 1},
+    "repo_tools_enabled": {"type": "boolean"},
+    "exit_code": {"type": "integer"},
+    "failure_class": {"type": ["string", "null"]},
+    "response": {"type": ["string", "null"]},
+    "stdout_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "stderr_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "sanitized_diagnostic": {"type": "string"},
+    "created_at": {"type": "string", "format": "date-time"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "success"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "exit_code": {"const": 0},
+          "failure_class": {"type": "null"},
+          "response": {"type": "string", "minLength": 1},
+          "primary_models": {"minItems": 1},
+          "adapter_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "adapter_reported_requested_model": {"type": "string", "minLength": 1},
+          "adapter_reported_requested_effort": {
+            "enum": ["low", "medium", "high", "xhigh", "max"]
+          },
+          "attempts": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"status": {"const": "failed"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "exit_code": {"not": {"const": 0}},
+          "failure_class": {"type": "string", "minLength": 1},
+          "response": {"type": "null"}
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

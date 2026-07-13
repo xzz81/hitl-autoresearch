@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HITL Autoresearch Uninterrupted Streak Certificate",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "certificate_version",
+    "certificate_id",
+    "project_id",
+    "sprint_id",
+    "goal_id",
+    "charter_hash",
+    "eval_contract_hash",
+    "proof_mode",
+    "timing_authenticated",
+    "work_scope_attested",
+    "goal_identity_authenticated",
+    "attestation_scope",
+    "required_continuous_seconds",
+    "heartbeat_gap_cap_seconds",
+    "qualifying_streak",
+    "breaks_inside_qualifying_streak",
+    "prior_break_count",
+    "prior_breaks",
+    "ledger_head_before_certificate",
+    "created_at",
+    "claim_boundary"
+  ],
+  "properties": {
+    "schema_version": {"const": 3},
+    "certificate_version": {"const": 1},
+    "certificate_id": {"type": "string", "pattern": "^K[0-9]{3,}$"},
+    "project_id": {"type": "string", "minLength": 1},
+    "sprint_id": {"type": "string", "pattern": "^S[0-9]{3,}$"},
+    "goal_id": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "string", "minLength": 1}
+      ]
+    },
+    "charter_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "eval_contract_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "proof_mode": {"enum": ["local-tamper-evident", "external-authenticated"]},
+    "timing_authenticated": {"type": "boolean"},
+    "work_scope_attested": {"type": "boolean"},
+    "goal_identity_authenticated": {"const": false},
+    "attestation_scope": {"enum": [null, "work-observed"]},
+    "required_continuous_seconds": {"const": 43200.0},
+    "heartbeat_gap_cap_seconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 900},
+    "qualifying_streak": {"$ref": "#/$defs/streak"},
+    "breaks_inside_qualifying_streak": {"type": "array", "maxItems": 0},
+    "prior_break_count": {"type": "integer", "minimum": 0},
+    "prior_breaks": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/break"},
+      "uniqueItems": true
+    },
+    "ledger_head_before_certificate": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "claim_boundary": {"type": "string", "minLength": 20}
+  },
+  "$defs": {
+    "hashArray": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+      "uniqueItems": true
+    },
+    "break": {
+      "type": "object",
+      "required": [
+        "break_id",
+        "previous_streak_id",
+        "previous_event_hash",
+        "previous_at",
+        "resume_event_hash",
+        "resumed_at",
+        "gap_seconds",
+        "cap_seconds",
+        "previous_streak_seconds",
+        "reason"
+      ],
+      "properties": {
+        "break_id": {"type": "string", "pattern": "^S[0-9]{3,}-B[0-9]{3,}$"},
+        "previous_streak_id": {"type": "string", "pattern": "^S[0-9]{3,}-T[0-9]{3,}$"},
+        "previous_event_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "previous_at": {"type": "string", "format": "date-time"},
+        "resume_event_hash": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          ]
+        },
+        "resumed_at": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "string", "format": "date-time"}
+          ]
+        },
+        "gap_seconds": {"type": "number", "exclusiveMinimum": 0},
+        "cap_seconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 900},
+        "previous_streak_seconds": {"type": "number", "minimum": 0},
+        "reason": {"enum": ["heartbeat_gap_exceeded", "open_heartbeat_gap_exceeded"]}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"reason": {"const": "heartbeat_gap_exceeded"}}, "required": ["reason"]},
+          "then": {
+            "properties": {
+              "resume_event_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "resumed_at": {"type": "string", "format": "date-time"}
+            }
+          },
+          "else": {
+            "properties": {
+              "resume_event_hash": {"type": "null"},
+              "resumed_at": {"type": "null"}
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "streak": {
+      "type": "object",
+      "required": [
+        "streak_id",
+        "started_at",
+        "ended_at",
+        "start_event_hash",
+        "end_event_hash",
+        "credited_seconds",
+        "accepted_intervals",
+        "max_accepted_gap_seconds",
+        "event_hashes",
+        "heartbeat_event_hashes",
+        "evidence_manifest_hashes",
+        "attestation_receipt_hashes",
+        "external_record_ids"
+      ],
+      "properties": {
+        "streak_id": {"type": "string", "pattern": "^S[0-9]{3,}-T[0-9]{3,}$"},
+        "started_at": {"type": "string", "format": "date-time"},
+        "ended_at": {"type": "string", "format": "date-time"},
+        "start_event_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "end_event_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "credited_seconds": {"type": "number", "minimum": 43200},
+        "accepted_intervals": {"type": "integer", "minimum": 1},
+        "max_accepted_gap_seconds": {"type": "number", "minimum": 0, "maximum": 900},
+        "event_hashes": {"$ref": "#/$defs/nonEmptyHashArray"},
+        "heartbeat_event_hashes": {"$ref": "#/$defs/nonEmptyHashArray"},
+        "evidence_manifest_hashes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        },
+        "attestation_receipt_hashes": {"$ref": "#/$defs/hashArray"},
+        "external_record_ids": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "nonEmptyHashArray": {
+      "allOf": [
+        {"$ref": "#/$defs/hashArray"},
+        {"minItems": 1}
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"proof_mode": {"const": "external-authenticated"}}},
+      "then": {
+        "properties": {
+          "timing_authenticated": {"const": true},
+          "work_scope_attested": {"const": true},
+          "goal_identity_authenticated": {"const": false},
+          "attestation_scope": {"const": "work-observed"},
+          "claim_boundary": {
+            "const": "External receipts authenticate witness timing and work-observed scope; Goal and actor identity remain unauthenticated, and scientific quality or genuine reasoning are not proven."
+          },
+          "qualifying_streak": {
+            "properties": {
+              "attestation_receipt_hashes": {"minItems": 1},
+              "external_record_ids": {"minItems": 1}
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "timing_authenticated": {"const": false},
+          "work_scope_attested": {"const": false},
+          "goal_identity_authenticated": {"const": false},
+          "attestation_scope": {"type": "null"},
+          "claim_boundary": {
+            "const": "Local hash chaining is unauthenticated audit evidence; it does not authenticate timing, work scope, Goal or actor identity, scientific quality, or genuine reasoning."
+          },
+          "qualifying_streak": {
+            "properties": {
+              "attestation_receipt_hashes": {"maxItems": 0},
+              "external_record_ids": {"maxItems": 0}
+            }
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HITL Autoresearch Autonomous Decision",
+  "type": "object",
+  "required": [
+    "decision_id",
+    "context_hash",
+    "reasons",
+    "question",
+    "literature_claim_ids",
+    "literature_search_summary",
+    "codex_preliminary_view",
+    "claude_assessment",
+    "strongest_counterargument",
+    "synthesis",
+    "evidence_limitations",
+    "selected_action",
+    "next_experiment",
+    "consultation"
+  ],
+  "properties": {
+    "decision_id": {"type": "string", "pattern": "^D[0-9]{3,}$"},
+    "context_hash": {"type": "string"},
+    "reasons": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+    "question": {"type": "string"},
+    "literature_claim_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+    "literature_search_summary": {"type": "string"},
+    "codex_preliminary_view": {"type": "string"},
+    "claude_assessment": {"type": "string"},
+    "strongest_counterargument": {"type": "string"},
+    "synthesis": {"type": "string"},
+    "evidence_limitations": {"type": "string"},
+    "selected_action": {"enum": ["continue", "deepen", "broaden", "ablate", "replicate", "debug", "scale"]},
+    "next_experiment": {"type": "string"},
+    "fallback_max_gpu_hours": {"type": "number", "exclusiveMinimum": 0},
+    "fallback_max_wall_hours": {"type": "number", "exclusiveMinimum": 0},
+    "sprint_id": {"type": "string", "pattern": "^S[0-9]{3,}$"},
+    "charter_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "eval_contract_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "recorded_at": {"type": "string", "format": "date-time"},
+    "consultation": {
+      "oneOf": [
+        {"$ref": "#/$defs/consultationInput"},
+        {"$ref": "#/$defs/recordedConsultation"}
+      ]
+    }
+  },
+  "$defs": {
+    "consultationInput": {
+      "type": "object",
+      "required": ["receipt_path"],
+      "properties": {
+        "receipt_path": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "recordedConsultation": {
+      "type": "object",
+      "required": [
+        "receipt_path",
+        "receipt_sha256",
+        "provider",
+        "status",
+        "requested_model",
+        "requested_effort",
+        "primary_models",
+        "models_used",
+        "attempts",
+        "adapter_path",
+        "adapter_sha256",
+        "prompt_sha256",
+        "failure_class"
+      ],
+      "properties": {
+        "receipt_path": {"type": "string", "minLength": 1},
+        "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "provider": {"const": "claude"},
+        "status": {"enum": ["success", "failed"]},
+        "requested_model": {"type": "string", "minLength": 1},
+        "requested_effort": {"enum": ["low", "medium", "high", "xhigh", "max"]},
+        "primary_models": {
+          "type": "array",
+          "items": {"type": "string"},
+          "uniqueItems": true
+        },
+        "models_used": {
+          "type": "array",
+          "items": {"type": "string"},
+          "uniqueItems": true
+        },
+        "attempts": {"type": ["integer", "null"], "minimum": 1},
+        "adapter_path": {"type": "string", "minLength": 1},
+        "adapter_sha256": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          ]
+        },
+        "prompt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "failure_class": {"type": ["string", "null"]}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "success"}}, "required": ["status"]},
+          "then": {
+            "properties": {
+              "primary_models": {"minItems": 1},
+              "attempts": {"type": "integer", "minimum": 1},
+              "adapter_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "failure_class": {"type": "null"}
+            }
+          },
+          "else": {
+            "properties": {
+              "failure_class": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "consultation": {
+            "type": "object",
+            "required": ["receipt_sha256"]
+          }
+        },
+        "required": ["consultation"]
+      },
+      "then": {
+        "required": ["sprint_id", "charter_hash", "eval_contract_hash", "recorded_at"]
+      }
+    }
+  ],
+  "additionalProperties": true
+}
